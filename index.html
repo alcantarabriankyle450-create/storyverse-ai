@@ -1,72 +1,127 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StoryVerse AI</title>
+<title>StoryVerse AI 2.0</title>
 <style>
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
+  padding: 22px;
   background: #10101c;
   color: white;
-  padding: 25px;
+  font-family: Arial, sans-serif;
 }
-.container {
-  max-width: 600px;
-  margin: auto;
-}
-h1 { color: #a78bfa; }
+.container { max-width: 650px; margin: auto; }
+h1 { color: #a78bfa; font-size: 32px; }
 .subtitle { color: #aaa; }
-textarea {
-  width: 100%;
-  height: 130px;
-  padding: 15px;
-  border-radius: 12px;
+.card {
   background: #202035;
-  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 20px;
+}
+label { display: block; margin: 15px 0 8px; }
+textarea, select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  background: #151526;
   border: 1px solid #555;
+  color: white;
   font-size: 16px;
 }
+textarea { height: 110px; }
 button {
   width: 100%;
   padding: 15px;
   margin-top: 15px;
+  border: 0;
+  border-radius: 10px;
   background: #8055ed;
   color: white;
-  border: none;
-  border-radius: 12px;
   font-size: 16px;
   font-weight: bold;
 }
-.card {
-  background: #202035;
-  padding: 18px;
-  margin-top: 20px;
-  border-radius: 12px;
+.mode {
+  display: flex;
+  gap: 10px;
 }
-#output { white-space: pre-wrap; }
+.mode button { flex: 1; }
+.mode button.active { background: #a78bfa; color: #171326; }
+#output { white-space: pre-wrap; line-height: 1.6; }
+.hidden { display: none; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>🎬 StoryVerse AI</h1>
-  <p class="subtitle">Turn your imagination into stories.</p>
 
-  <div class="card">
-    <h3>✨ Create your story</h3>
-    <textarea id="idea" placeholder="Enter your story idea..."></textarea>
-    <button onclick="generateStory()">Generate Story</button>
-  </div>
+<h1>🎬 StoryVerse AI 2.0</h1>
+<p class="subtitle">Your imagination. Your stories. Your universe.</p>
 
-  <div class="card">
-    <h3>📖 Your Story</h3>
-    <div id="output">Your story will appear here...</div>
-  </div>
+<div class="card">
+<h2>✨ Create your story</h2>
+
+<div class="mode">
+<button id="autoBtn" class="active" onclick="setMode('auto')">🤖 Automatic</button>
+<button id="customBtn" onclick="setMode('custom')">🎨 Custom</button>
+</div>
+
+<label>Story idea</label>
+<textarea id="idea" placeholder="Example: A young boy discovers a mysterious ancient kingdom..."></textarea>
+
+<div id="customOptions" class="hidden">
+<label>Story genre</label>
+<select id="genre">
+<option>Fantasy</option>
+<option>Adventure</option>
+<option>Horror</option>
+<option>History</option>
+<option>Comedy</option>
+<option>Mystery</option>
+<option>Motivational</option>
+</select>
+
+<label>Video length</label>
+<select id="duration">
+<option>30 seconds</option>
+<option>1 minute</option>
+<option>3 minutes</option>
+<option>5 minutes</option>
+</select>
+
+<label>Storytelling style</label>
+<select id="style">
+<option>Cinematic</option>
+<option>Documentary</option>
+<option>Emotional</option>
+<option>Funny</option>
+<option>Mysterious</option>
+</select>
+</div>
+
+<button onclick="generateStory()">🚀 Generate Story</button>
+</div>
+
+<div class="card">
+<h2>📖 Your Story</h2>
+<div id="output">Your generated story will appear here.</div>
+</div>
+
 </div>
 
 <script>
+let mode = "auto";
+
+function setMode(selected) {
+  mode = selected;
+  document.getElementById("customOptions").classList.toggle("hidden", mode !== "custom");
+  document.getElementById("autoBtn").classList.toggle("active", mode === "auto");
+  document.getElementById("customBtn").classList.toggle("active", mode === "custom");
+}
+
 function generateStory() {
   const idea = document.getElementById("idea").value.trim();
   const output = document.getElementById("output");
@@ -76,9 +131,18 @@ function generateStory() {
     return;
   }
 
+  let details = mode === "auto"
+    ? "Automatic mode"
+    : "Genre: " + document.getElementById("genre").value +
+      "\nLength: " + document.getElementById("duration").value +
+      "\nStyle: " + document.getElementById("style").value;
+
   output.textContent =
-    "YOUR STORY IDEA:\n" + idea +
-    "\n\nYour StoryVerse AI journey starts here! More AI features coming soon.";
+    "🎬 STORYVERSE AI 2.0\n\n" +
+    "Your idea: " + idea +
+    "\n\n" + details +
+    "\n\nYour project is ready for AI story generation!\n\n" +
+    "AI story generation and scene creation will be connected in our next upgrade.";
 }
 </script>
 </body>
