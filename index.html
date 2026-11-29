@@ -3,187 +3,200 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StoryVerse AI 2.1</title>
+<title>StoryVerse AI 2.2</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 22px;
-  background: #10101c;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-.container { max-width: 650px; margin: auto; }
-h1 { color: #a78bfa; font-size: 32px; }
-.subtitle { color: #aaa; }
-.card {
-  background: #202035;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 20px;
-}
-label { display: block; margin: 15px 0 8px; }
-textarea, select {
-  width: 100%;
-  padding: 14px;
-  border-radius: 10px;
-  background: #151526;
-  border: 1px solid #555;
-  color: white;
-  font-size: 16px;
-}
-textarea { height: 110px; }
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 15px;
-  border: 0;
-  border-radius: 10px;
-  background: #8055ed;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-}
-.mode { display: flex; gap: 10px; }
-.mode button { flex: 1; }
-.mode button.active {
-  background: #a78bfa;
-  color: #171326;
-}
-#output { white-space: pre-wrap; line-height: 1.6; }
-.hidden { display: none; }
-.note { color: #bbb; font-size: 13px; line-height: 1.5; }
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#10101c;color:white;font-family:Arial,sans-serif}
+.container{max-width:700px;margin:auto}
+h1{color:#a78bfa}
+.card{background:#202035;padding:18px;border-radius:15px;margin-top:18px}
+label{display:block;margin:14px 0 7px}
+textarea,select{width:100%;padding:13px;border-radius:10px;background:#151526;border:1px solid #555;color:white;font-size:16px}
+textarea{height:105px}
+button{border:0;border-radius:9px;padding:12px;background:#8055ed;color:white;font-weight:bold;font-size:15px}
+.primary{width:100%;margin-top:16px;padding:15px}
+.mode,.actions{display:flex;gap:10px;flex-wrap:wrap}
+.mode button,.actions button{flex:1}
+.active{background:#a78bfa;color:#171326}
+.hidden{display:none}
+.note{color:#aaa;line-height:1.5}
+.scene{background:#151526;border:1px solid #45405f;border-radius:12px;padding:15px;margin:14px 0}
+.scene h3{color:#c4b5fd}
+.scene h4{margin-bottom:5px}
+.scene p{white-space:pre-wrap;line-height:1.55}
+.scene button{margin-top:10px}
 </style>
 </head>
 <body>
 <div class="container">
-
-<h1>🎬 StoryVerse AI 2.1</h1>
-<p class="subtitle">Your imagination. Your stories. Your universe.</p>
+<h1>🎬 StoryVerse AI 2.2</h1>
+<p class="note">Your imagination. Your stories. Your universe.</p>
 
 <div class="card">
 <h2>✨ Create your story</h2>
-
 <div class="mode">
 <button id="autoBtn" class="active" onclick="setMode('auto')">🤖 Automatic</button>
 <button id="customBtn" onclick="setMode('custom')">🎨 Custom</button>
 </div>
 
 <label>Story idea</label>
-<textarea id="idea" placeholder="Example: A young explorer discovers a hidden city..."></textarea>
+<textarea id="idea" placeholder="A student discovers a hidden kingdom..."></textarea>
 
 <div id="customOptions" class="hidden">
 <label>Story genre</label>
 <select id="genre">
-<option>Fantasy</option>
-<option>Adventure</option>
-<option>Horror</option>
-<option>History</option>
-<option>Comedy</option>
-<option>Mystery</option>
-<option>Motivational</option>
+<option>Fantasy</option><option>Adventure</option>
+<option>History</option><option>Comedy</option>
+<option>Mystery</option><option>Motivational</option>
+<option>Science Fiction</option>
 </select>
-
 <label>Video length</label>
 <select id="duration">
-<option>30 seconds</option>
-<option>1 minute</option>
-<option>3 minutes</option>
-<option>5 minutes</option>
+<option>30 seconds</option><option>1 minute</option>
+<option>3 minutes</option><option>5 minutes</option>
 </select>
-
 <label>Storytelling style</label>
 <select id="style">
-<option>Cinematic</option>
-<option>Documentary</option>
-<option>Emotional</option>
-<option>Funny</option>
+<option>Cinematic</option><option>Documentary</option>
+<option>Emotional</option><option>Funny</option>
 <option>Mysterious</option>
 </select>
 </div>
-
-<button onclick="generateStory()">🚀 Generate Storyboard</button>
+<button class="primary" onclick="generateStory()">🚀 Generate Storyboard</button>
 </div>
 
 <div class="card">
 <h2>🎞️ Your Storyboard</h2>
-<div id="output">Your three-scene storyboard will appear here.</div>
-<p class="note">
-This version creates a starter storyboard from your idea.
-Live AI generation will require a secure AI connection in a future upgrade.
-</p>
+<div id="storyMeta" class="note">Your scenes will appear here.</div>
+<div id="output"></div>
+<div id="exportActions" class="actions hidden">
+<button onclick="copyAll()">📋 Copy all scenes</button>
+<button onclick="downloadStory()">⬇️ Export .txt</button>
 </div>
-
+<p class="note">Uses built-in templates. Live AI connection is a future upgrade.</p>
+</div>
 </div>
 
 <script>
-let mode = "auto";
+let mode="auto";
+let currentScenes=[];
+let currentMeta="";
 
-function setMode(selected) {
-  mode = selected;
-
-  document.getElementById("customOptions")
-    .classList.toggle("hidden", mode !== "custom");
-
-  document.getElementById("autoBtn")
-    .classList.toggle("active", mode === "auto");
-
-  document.getElementById("customBtn")
-    .classList.toggle("active", mode === "custom");
+function setMode(selected){
+ mode=selected;
+ document.getElementById("customOptions").classList.toggle("hidden",mode!=="custom");
+ document.getElementById("autoBtn").classList.toggle("active",mode==="auto");
+ document.getElementById("customBtn").classList.toggle("active",mode==="custom");
 }
 
-function generateStory() {
-  const idea = document.getElementById("idea").value.trim();
-  const output = document.getElementById("output");
+function generateStory(){
+ const idea=document.getElementById("idea").value.trim();
+ const output=document.getElementById("output");
 
-  if (!idea) {
-    output.textContent = "Please enter a story idea first!";
-    return;
+ if(!idea){
+  document.getElementById("storyMeta").textContent="Please enter a story idea first!";
+  output.innerHTML="";
+  return;
+ }
+
+ const genre=mode==="custom"?document.getElementById("genre").value:"Adventure";
+ const duration=mode==="custom"?document.getElementById("duration").value:"1 minute";
+ const style=mode==="custom"?document.getElementById("style").value:"Cinematic";
+
+ currentScenes=[
+  {
+   title:"Scene 1 — The Beginning",
+   voice:"In a place full of unanswered questions, a new adventure is about to begin. It all starts with this: "+idea+" Little does our hero know, everything is about to change.",
+   visual:"A cinematic opening shot introducing the setting and main character connected to: "+idea+". "+genre+" details, atmospheric lighting, and a clear focal point."
+  },
+  {
+   title:"Scene 2 — The Challenge",
+   voice:"The journey takes an unexpected turn. A difficult challenge stands in the way, and the hero must make a brave choice. There is no easy path forward.",
+   visual:"Show the main character facing a major obstacle related to: "+idea+". Dynamic camera angle, expressive characters, and a "+style+" visual mood."
+  },
+  {
+   title:"Scene 3 — The Resolution",
+   voice:"After the challenge, the hero understands something important. The journey has changed everything, and a new chapter is ready to begin.",
+   visual:"Show a memorable final moment that brings the story to a satisfying close: "+idea+". Wide cinematic composition, "+genre+" atmosphere, and dramatic lighting."
   }
+ ];
 
-  const genre = mode === "custom"
-    ? document.getElementById("genre").value : "Adventure";
+ currentMeta="Mode: "+(mode==="auto"?"Automatic":"Custom")+
+ " | Genre: "+genre+" | Length: "+duration+" | Style: "+style+
+ "\nStory idea: "+idea;
 
-  const duration = mode === "custom"
-    ? document.getElementById("duration").value : "1 minute";
+ document.getElementById("storyMeta").textContent=currentMeta;
+ output.innerHTML="";
 
-  const style = mode === "custom"
-    ? document.getElementById("style").value : "Cinematic";
+ currentScenes.forEach((scene)=>{
+  const card=document.createElement("section");
+  card.className="scene";
 
-  const scenes = [
-    {
-      name: "SCENE 1 — THE BEGINNING",
-      voice: "Every great story begins with a mystery. Our story starts with this idea: " + idea + ". But something unexpected is about to happen...",
-      visual: "Establishing shot introducing the setting and central idea: " + idea + ". " + style + " look, " + genre + " atmosphere, cinematic lighting, detailed background."
-    },
-    {
-      name: "SCENE 2 — THE BIG MOMENT",
-      voice: "Just when everything seems clear, a new challenge changes the journey. The characters must find the courage to face what comes next.",
-      visual: "Show the main character facing the biggest challenge connected to: " + idea + ". Dynamic composition, expressive characters, " + style + " mood, " + genre + " visual details."
-    },
-    {
-      name: "SCENE 3 — THE ENDING",
-      voice: "After everything that happened, one thing becomes clear: every journey leaves a lesson. And this is only the beginning of the next story.",
-      visual: "Show a satisfying final moment that resolves the story idea: " + idea + ". Memorable wide shot, clear focal point, " + style + " lighting, polished " + genre + " atmosphere."
-    }
-  ];
+  const title=document.createElement("h3");
+  title.textContent=scene.title;
+  card.appendChild(title);
 
-  let result = "🎬 STORYVERSE AI 2.1 — STORYBOARD\n";
-  result += "Mode: " + (mode === "auto" ? "Automatic" : "Custom") + "\n";
-  result += "Genre: " + genre + "\n";
-  result += "Video length: " + duration + "\n";
-  result += "Style: " + style + "\n";
-  result += "Story idea: " + idea + "\n\n";
+  const vh=document.createElement("h4");
+  vh.textContent="🎙️ Voiceover";
+  card.appendChild(vh);
 
-  scenes.forEach(scene => {
-    result += scene.name + "\n";
-    result += "🎙️ VOICEOVER:\n" + scene.voice + "\n";
-    result += "🖼️ IMAGE PROMPT:\n" + scene.visual + "\n\n";
-  });
+  const voice=document.createElement("p");
+  voice.textContent=scene.voice;
+  card.appendChild(voice);
 
-  result += "📌 NEXT STEP: Create one image for each scene, then arrange the images and voiceovers in your video editor.";
+  const ih=document.createElement("h4");
+  ih.textContent="🖼️ Image prompt";
+  card.appendChild(ih);
 
-  output.textContent = result;
+  const visual=document.createElement("p");
+  visual.textContent=scene.visual;
+  card.appendChild(visual);
+
+  const copy=document.createElement("button");
+  copy.textContent="📋 Copy this scene";
+  copy.onclick=()=>copyText(scene.title+"\n\nVOICEOVER:\n"+scene.voice+"\n\nIMAGE PROMPT:\n"+scene.visual);
+  card.appendChild(copy);
+
+  output.appendChild(card);
+ });
+
+ document.getElementById("exportActions").classList.remove("hidden");
+}
+
+function fullText(){
+ return "STORYVERSE AI 2.2 STORYBOARD\n"+currentMeta+"\n\n"+
+ currentScenes.map(s=>s.title+"\n\nVOICEOVER:\n"+s.voice+
+ "\n\nIMAGE PROMPT:\n"+s.visual).join("\n\n--------------------\n\n");
+}
+
+async function copyText(value){
+ try{
+  await navigator.clipboard.writeText(value);
+  alert("Copied!");
+ }catch(e){
+  const t=document.createElement("textarea");
+  t.value=value;
+  document.body.appendChild(t);
+  t.select();
+  document.execCommand("copy");
+  t.remove();
+  alert("Copied!");
+ }
+}
+
+function copyAll(){
+ if(currentScenes.length)copyText(fullText());
+}
+
+function downloadStory(){
+ if(!currentScenes.length)return;
+ const blob=new Blob([fullText()],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="storyverse-storyboard.txt";
+ a.click();
+ URL.revokeObjectURL(url);
 }
 </script>
 </body>
